@@ -7,7 +7,7 @@
 As a user, I want my fingerprinted copy as .docx or .txt (and the researcher as .pdf too) so that I can edit it in my usual tools.
 
 ## Scope
-- In: `package(original_file, fingerprinted_text, format)` for .txt (UTF-8, no BOM), .docx (spaces replaced inside existing runs; formatting, styles and paragraphs kept) and .pdf (PyMuPDF; CLI only). `read_text(file)` for .txt/.docx/.pdf that keeps every Unicode space. CLI `leaktrace distribute <doc> --recipients N --format docx|txt|pdf` writes one copy per recipient and logs each copy's SHA-256 in `downloads`.
+- In: `package(original_file, fingerprinted_text, format)` for .txt (UTF-8, no BOM), .docx (spaces replaced inside existing runs; formatting, styles and paragraphs kept) and .pdf (PyMuPDF; CLI only — superseded by SPEC-017: PDF in the web demo too). `read_text(file)` for .txt/.docx/.pdf that keeps every Unicode space. CLI `leaktrace distribute <doc> --recipients N --format docx|txt|pdf` writes one copy per recipient and logs each copy's SHA-256 in `downloads`.
 - Out: web download page (SPEC-010).
 
 ## Acceptance criteria

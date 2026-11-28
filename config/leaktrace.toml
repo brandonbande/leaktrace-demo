@@ -37,6 +37,7 @@ min_align_symbols = 29    # below one full period, alignment is not attempted
 [limits]
 max_upload_mb = 2
 max_words = 50000
+max_pdf_pages = 200          # SPEC-017
 pending_upload_minutes = 15
 page_size = 50
 

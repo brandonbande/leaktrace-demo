@@ -27,5 +27,15 @@ Use made-up people only. Start from a fresh demo (Admin → Reset demo → type 
 
 Extra check: paste text with all spaces retyped (no fingerprint) into **Trace** → “Attributed leaker not found”.
 
-> Copy-paste behaviour depends on the channel: see `docs/failure-modes.md`. Copying text out of a **PDF**
-> removes the fingerprint (measured), so a PDF leak is reported as “Attributed leaker not found”.
+## PDF run (SPEC-017)
+| # | Who | Do | Expect |
+|---|---|---|---|
+| P1 | Tendai | Documents → **PDF (.pdf)** → **Prepare my copy** → Download. | `Council_Budget_Memo_vN.pdf`; words are not split across lines |
+| P2 | Tendai | Upload that PDF unchanged → **Check my upload**. | “All checks passed”, 0 changes → **Cancel** |
+| P3 | Bob | Upload **Tendai's** PDF. | ⛔ “Copy issued to another user.” |
+| P4 | Auditor | **Trace a leak** → upload Tendai's PDF. | “Copy of vN issued to Tendai” |
+| P5 | Chipo | Open her .docx copy in Word or LibreOffice → *Export as PDF* → upload it. | Checks pass (LibreOffice export measured; Word export: record the result) |
+
+> Copy-paste behaviour depends on the channel: see `docs/failure-modes.md`. A leaked **PDF file** is traced; text
+> **copied out of** a PDF viewer may lose the fingerprint (poppler-based tools do, measured), and is then reported as
+> “Attributed leaker not found”.

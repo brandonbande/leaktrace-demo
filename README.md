@@ -11,7 +11,7 @@ Research artefact for an integrated zero-watermark + whitespace-fingerprint docu
 | `docs/source/` | Use-case spec (PDF), BRD, Chapter 3 methodology |
 | `steering/product.md` | Brief |
 | `steering/architecture.md` | System design |
-| `steering/specs/` | SPEC-001 … SPEC-016 with acceptance criteria |
+| `steering/specs/` | SPEC-001 … SPEC-017 with acceptance criteria |
 | `steering/sprint-plan.md` | Cycles C0–C4 |
 | `steering/decisions.md`, `steering/history.md` | Why, and what changed |
 | `AGENTS.md` (`CLAUDE.md`) | Guide for Claude Code |

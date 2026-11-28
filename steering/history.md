@@ -13,6 +13,16 @@ Format:
 
 ---
 
+## 2026-11-28: PDF copies in the web demo (SPEC-017)
+- **What:** PDF reader keeps Unicode spaces (`TEXT_PRESERVE_WHITESPACE`) and rebuilds paragraphs/line breaks from line geometry; PDF writer uses its own layout (wraps at any space, no split words, fonts subset: ~37 KB/page instead of ~790 KB); PDF offered in register, download, upload and trace; plain messages for damaged, password-protected, text-less and > 200-page PDFs; PyMuPDF pinned in `requirements.txt`, `packages.txt` + Dockerfile install DejaVu. D-026 proposed.
+- **Why:** Owner: "make this work for pdfs and ensure that the system demo is ready". Probing showed F1 was caused by our reader (`flags=0`), not by the PDF files; the old writer also split words mid-word (PyMuPDF wraps only at U+0020).
+- **Evidence:**
+  - `pytest -m "not oracle"` (SQLite): 185 passed, 111 skipped (Postgres variants, no TEST_DATABASE_URL in this session), 3 deselected. New `tests/test_pdf.py`: 10 passed incl. 40-example Hypothesis round trip and a LibreOffice docx→pdf run.
+  - `leaktrace survival auto`: LibreOffice docx→pdf and PyMuPDF pdf, read by MuPDF: SER 0 (was 1.0); same files via poppler `pdftotext`: SER 1.0 → F1 rewritten.
+  - `ruff check --select E9,F` clean.
+- **Not done / open:** Postgres run of the suite (owner: run with TEST_DATABASE_URL); Word "Save as PDF" and viewer copy-paste rows (manual matrix); `max_pdf_pages` changes the config hash, so new result files carry a new stamp; PyMuPDF is AGPL-3.0 (hosted repo must be public, see `docs/deploy.md`).
+- **Refs:** SPEC-017, D-026, F1
+
 ## 2026-11-28: Fitted thresholds adopted; CI; evaluation reproduced at a commit
 - **What:** D-017…D-024 accepted; config now uses the fitted thresholds (t1 0.60, t2 0.02, θ1 0.60, θ2 0.05); GitHub Actions runs ruff (errors) + pytest on SQLite and Postgres; test fixtures dispose connection pools; failure mode F9 (shared boilerplate passes ownership) recorded.
 - **Why:** Owner: "choose the best approaches and implement".

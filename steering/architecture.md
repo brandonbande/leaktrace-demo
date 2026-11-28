@@ -86,10 +86,10 @@ One schema in SQLAlchemy Core serves both SQLite and Postgres (D-008). UTC times
 
 **Publish (UC-03):** admin toggles `published` → change_log entry.
 
-**Download (UC-05):** user picks .docx/.txt → M4 payload(version's doc_id16, user's index16, Kf) → embed in the **original** text of that version → M5 package → write `downloads` + log entry → stream the file. No copy is kept on the server; only its hash is.
+**Download (UC-05):** user picks .docx/.pdf/.txt (PDF: own line layout that wraps at any space, SPEC-017) → M4 payload(version's doc_id16, user's index16, Kf) → embed in the **original** text of that version → M5 package → write `downloads` + log entry → stream the file. No copy is kept on the server; only its hash is.
 
 **Upload replacement (UC-06/07/08), in this order (Flow 2):**
-1. Extract text, keeping Unicode spaces (M5/M6).
+1. Extract text, keeping Unicode spaces (M5/M6; PDF via MuPDF `TEXT_PRESERVE_WHITESPACE`, paragraphs rebuilt from line geometry, D-026).
 2. **Same document?** M7 F3 → F1 → F2 cascade against this document's versions. Fail → reject "This does not match the document".
 3. **Fingerprint found?** Majority-vote block decode with HMAC check, else t1/t2 alignment over the closed set (users who downloaded a version of this document). Fail → hard reject "No fingerprint found. Download the current version and edit that copy.", flagged.
 4. **Issued to this user?** Decoded index16 = the logged-in user's. Fail → reject "Copy issued to another user", flagged.

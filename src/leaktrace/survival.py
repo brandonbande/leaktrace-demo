@@ -165,7 +165,7 @@ def automated(out_dir: Path, manifest: dict) -> list[SurvivalRow]:
                 kept = out_dir / f"auto_libreoffice.{target}"
                 shutil.copy(produced, kept)
                 try:
-                    text = read_text(kept.read_bytes(), kept.name, allow_pdf=True).text
+                    text = read_text(kept.read_bytes(), kept.name).text
                 except Exception as e:  # PDF reading needs PyMuPDF
                     print(f"{channel}: could not read output ({e})")
                     continue
@@ -175,7 +175,7 @@ def automated(out_dir: Path, manifest: dict) -> list[SurvivalRow]:
     own_pdf = manifest["files"].get("pdf")
     if own_pdf:
         pdf = Path(own_pdf)
-        rows.append(check(read_text(pdf.read_bytes(), pdf.name, allow_pdf=True).text, manifest,
+        rows.append(check(read_text(pdf.read_bytes(), pdf.name).text, manifest,
                           "auto: PyMuPDF pdf->text (PyMuPDF)", str(pdf)))
         if (alt := _pdftotext(pdf)) is not None:
             rows.append(check(alt, manifest, "auto: PyMuPDF pdf->text (pdftotext)", str(pdf)))

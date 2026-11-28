@@ -119,7 +119,7 @@ def trace(file: str = typer.Argument(..., help="Leaked file (.txt/.docx/.pdf) or
         text = sys.stdin.read()
     else:
         try:
-            text = read_text(Path(file).read_bytes(), Path(file).name, allow_pdf=True).text
+            text = read_text(Path(file).read_bytes(), Path(file).name).text
         except LeakTraceError as e:
             _fail(e.message)
     with reg.begin() as conn:
@@ -177,7 +177,7 @@ def survival_check(file: Path, channel: str = typer.Option(..., help="Channel na
     """Extract spaces from a file that went through a channel and append a matrix row."""
     from . import survival
 
-    text = read_text(file.read_bytes(), file.name, allow_pdf=True).text
+    text = read_text(file.read_bytes(), file.name).text
     row = survival.check(text, json.loads(manifest.read_text()), channel, str(file))
     survival.append(row, csv_path)
     typer.echo(json.dumps(row.csv(), indent=2))

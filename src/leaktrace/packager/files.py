@@ -28,17 +28,15 @@ def sha256_hex(data: bytes) -> str:
 def detect_format(filename: str) -> str:
     ext = Path(filename).suffix.lower().lstrip(".")
     if ext not in ("txt", "docx", "pdf"):
-        raise UnsupportedFile("Only .txt and .docx files are accepted.")
+        raise UnsupportedFile("Only .txt, .docx and .pdf files are accepted.")
     return ext
 
 
-def read_text(data: bytes, filename: str, cfg: Settings | None = None, *, allow_pdf: bool = False) -> ReadResult:
+def read_text(data: bytes, filename: str, cfg: Settings | None = None) -> ReadResult:
     cfg = cfg or settings()
     if len(data) > cfg.max_upload_mb * 1024 * 1024:
         raise UnsupportedFile(f"The file is larger than {cfg.max_upload_mb} MB.")
     fmt = detect_format(filename)
-    if fmt == "pdf" and not allow_pdf:
-        raise UnsupportedFile("Only .txt and .docx files are accepted.")
     if fmt == "txt":
         try:
             text = data.decode("utf-8-sig")
@@ -50,7 +48,7 @@ def read_text(data: bytes, filename: str, cfg: Settings | None = None, *, allow_
     else:
         from .pdf_io import read_pdf
 
-        result = ReadResult(read_pdf(data), fmt)
+        result = ReadResult(read_pdf(data, cfg.max_pdf_pages), fmt)
     if len(result.text.split()) > cfg.max_words:
         raise UnsupportedFile(f"The document is longer than {cfg.max_words:,} words.")
     return result

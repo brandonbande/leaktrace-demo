@@ -35,6 +35,7 @@ Each decision records **what**, **why**, what it **costs**, and what was **rejec
 | D-024 | App uses the thresholds fitted by the full evaluation | Accepted | 2026-11-28 |
 | D-015 | Base method = Innamark [5]; reference library as C0 oracle; mapping in config | Accepted | 2026-11-28 |
 | D-025 | Alphabet mapping and stream order follow Innamark; parity shown on its published sample, not by running its CLI | Accepted | 2026-11-28 |
+| D-026 | PDF in the web demo: own line layout, whitespace-preserving reader, paragraphs from line geometry | Proposed | 2026-11-28 |
 
 ---
 
@@ -212,6 +213,14 @@ Each decision records **what**, **why**, what it **costs**, and what was **rejec
 - **Costs:** Mapping change invalidates earlier fingerprinted copies: any registry built before this commit (local `registry.db`, a hosted demo DB) must be reset. Evaluation and survival results were re-run.
 - **Risk (owner):** The patent notice may also bear on re-implementing the method, not only on running Innamark. For a non-commercial dissertation this is usually covered by research-use exemptions, but Sarah should confirm with the supervisor or email innamark@isst.fraunhofer.de, and the dissertation should cite the patent application.
 - **Rejected:** Downloading a JDK and running the Innamark CLI (patent-licence condition; heavy toolchain); keeping the provisional mapping (fails A2).
+
+### D-026: PDF in the web demo
+- **Status:** Proposed · 2026-11-28 (owner: "make this work for pdfs")
+- **Context:** F1 recorded that PDFs lose every alphabet space. Probing showed the PDF files keep all five code points (PyMuPDF and LibreOffice producers, distinct glyphs, ToUnicode intact); our reader passed `flags=0`, which makes MuPDF turn them into U+0020. poppler `pdftotext` also normalises them. Separately, PyMuPDF's `insert_textbox` wraps only at U+0020, so our PDF copies split words mid-word.
+- **Decision:** (1) Read with `TEXT_PRESERVE_WHITESPACE`. (2) Rebuild the text model from line geometry: a line that ends in a space-like character continues the paragraph; otherwise a vertical gap over 1.75 × font size (or a page break) starts a new paragraph (`\n\n`), else it is a manual line break (`\n`). (3) Write PDFs with our own greedy layout that breaks at any space and keeps the space at the line end. (4) Offer PDF in register, download, upload and trace. (5) Install `fonts-dejavu-core` (Streamlit `packages.txt`, Dockerfile) and pin PyMuPDF.
+- **Why:** Recovers the fingerprint from PDF files without changing the alphabet or the method; the upload/trace flows take the file, not text copied from a viewer.
+- **Costs / risk:** Text copied out of a PDF viewer is still a separate channel and may lose the spaces (poppler does); third-party PDF headers, footers and page numbers are read as body text and show as changes. PyMuPDF is AGPL-3.0: the hosted demo must link to its public source.
+- **Rejected:** Payload in PDF metadata or an invisible text layer (stripped by any re-export, a second mechanism to evaluate); word-shift layout coding (new method, outside the BRD); keeping PDF CLI-only.
 
 <!-- Template:
 ### D-xxx: Title

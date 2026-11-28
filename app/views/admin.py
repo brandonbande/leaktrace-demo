@@ -29,7 +29,7 @@ def render(ctx, actor) -> None:
     st.subheader("Register a document")
     with st.form("register", clear_on_submit=True):
         title = st.text_input("Title")
-        file = st.file_uploader(".txt or .docx, at least about 90 words", type=["txt", "docx"])
+        file = st.file_uploader(".txt, .docx or .pdf, at least about 90 words", type=["txt", "docx", "pdf"])
         if st.form_submit_button("Register as v1", type="primary"):
             if file is None:
                 st.error("Choose a file to register.")

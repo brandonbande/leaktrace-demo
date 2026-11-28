@@ -16,7 +16,7 @@ def render(ctx, actor) -> None:
     tab_file, tab_text = st.tabs(["Upload a file", "Paste text"])
     result = None
     with tab_file:
-        file = st.file_uploader(".txt or .docx", type=["txt", "docx"], key="trace_file")
+        file = st.file_uploader(".txt, .docx or .pdf", type=["txt", "docx", "pdf"], key="trace_file")
         if file is not None and st.button("Trace file", type="primary"):
             with shown_errors():
                 result = audit.trace(ctx, actor, data=file.getvalue(), filename=file.name)

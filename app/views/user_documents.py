@@ -12,8 +12,8 @@ from .common import highlighted, shown_errors, summary_metrics, when
 
 def _download(ctx, actor, doc) -> None:
     key = f"dl_{doc.id}"
-    fmt = st.radio("Format", ["docx", "txt"], horizontal=True, key=f"fmt_{doc.id}",
-                   format_func=lambda f: {"docx": "Word (.docx)", "txt": "Plain text (.txt)"}[f])
+    fmt = st.radio("Format", ["docx", "pdf", "txt"], horizontal=True, key=f"fmt_{doc.id}",
+                   format_func=lambda f: {"docx": "Word (.docx)", "pdf": "PDF (.pdf)", "txt": "Plain text (.txt)"}[f])
     if st.button("Prepare my copy", key=f"prep_{doc.id}", type="primary"):
         with shown_errors():
             st.session_state[key] = docs.download(ctx, actor, doc.id, fmt)
@@ -21,12 +21,14 @@ def _download(ctx, actor, doc) -> None:
     if ready:
         st.download_button(f"⬇️ Download {ready.filename}", ready.data, file_name=ready.filename, mime=ready.mime,
                            key=f"save_{doc.id}")
-        st.caption("This copy is unique to you. Edit it in Word, Notepad or Google Docs, then upload it below.")
+        st.caption("This copy is unique to you. Edit it in Word, Notepad or Google Docs (or export your edit as a "
+                   "PDF), then upload it below.")
 
 
 def _upload(ctx, actor, doc) -> None:
     pend_key = f"pending_{doc.id}"
-    file = st.file_uploader("Upload your edited copy (.docx or .txt)", type=["docx", "txt"], key=f"up_{doc.id}")
+    file = st.file_uploader("Upload your edited copy (.docx, .pdf or .txt)", type=["docx", "pdf", "txt"],
+                            key=f"up_{doc.id}")
     if file is not None and st.button("Check my upload", key=f"chk_{doc.id}"):
         with shown_errors():
             st.session_state[pend_key] = up.check_upload(ctx, actor, doc.id, file.getvalue(), file.name)

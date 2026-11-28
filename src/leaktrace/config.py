@@ -51,6 +51,7 @@ class Settings:
     min_align_symbols: int
     max_upload_mb: int
     max_words: int
+    max_pdf_pages: int
     pending_upload_minutes: int
     page_size: int
     rate_limits: dict[str, tuple[int, int]]
@@ -103,6 +104,7 @@ def load_settings(path: str | Path | None = None, overrides: dict | None = None)
         min_align_symbols=int(t["min_align_symbols"]),
         max_upload_mb=int(lim["max_upload_mb"]),
         max_words=int(lim["max_words"]),
+        max_pdf_pages=int(lim.get("max_pdf_pages", 200)),
         pending_upload_minutes=int(lim["pending_upload_minutes"]),
         page_size=int(lim["page_size"]),
         rate_limits={k: (int(v[0]), int(v[1])) for k, v in raw.get("rate_limits", {}).items()},

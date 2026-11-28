@@ -2,7 +2,11 @@
 
 Everything here is on free tiers. It takes about 20 minutes. You need a GitHub account.
 
-## 1. Put the code on GitHub (private repository is fine)
+## 1. Put the code on GitHub
+PDF copies use PyMuPDF, which is licensed AGPL-3.0: a public web app built on it must offer its source to users.
+Keep the repository **public** (or link to a public copy of the source from the app), unless you hold an Artifex
+commercial licence. `packages.txt` makes Streamlit Cloud install the DejaVu font that PDF copies need.
+
 ```bash
 cd sarah
 git init && git add <files> && git commit -m "Initial import"   # stage specific files; never .env
@@ -34,7 +38,7 @@ If a secret is missing, the app shows a setup page naming it instead of starting
 
 ## 4. Check it
 - Log in as the auditor → **Verify chain** → it should pass.
-- Run `docs/demo-script.md`.
+- Run `docs/demo-script.md`, including the PDF run (download a .pdf copy and trace it).
 - Settings → **Reboot app**, then log in again: your data must still be there (it lives in Neon).
 
 ## Keys: rules that matter

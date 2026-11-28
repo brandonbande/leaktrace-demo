@@ -16,7 +16,8 @@ from .context import Context
 from .permissions import Actor, ServiceError, guarded
 
 MIME = {"txt": "text/plain; charset=utf-8",
-        "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"}
+        "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "pdf": "application/pdf"}
 
 
 @dataclass(frozen=True)
@@ -106,7 +107,7 @@ def publish(ctx: Context, actor: Actor, document_id: str, published: bool = True
 @guarded("documents.download")
 def download(ctx: Context, actor: Actor, document_id: str, fmt: str) -> DownloadFile:
     if fmt not in MIME:
-        raise ServiceError("invalid", "Choose .docx or .txt.")
+        raise ServiceError("invalid", "Choose .docx, .pdf or .txt.")
     info = get_document(ctx, actor, document_id)
     with ctx.registry.begin() as conn:
         v = store.get_version(conn, info.current_version_id)
