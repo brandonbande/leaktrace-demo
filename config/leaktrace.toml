@@ -17,8 +17,8 @@ version = 1               # payload format version byte
 keyword_min_len = 4
 shingle_size = 5
 winnow_window = 4
-f1_threshold = 0.90       # provisional until SPEC-014 tunes it
-f2_threshold = 0.25       # provisional (measured: own >= 0.33 at 20% edits, unrelated 0.00); SPEC-014 tunes it
+f1_threshold = 0.60       # fitted on the tuning split, results/eval-full-ebdf06a9465b (D-024)
+f2_threshold = 0.05       # fitted on the tuning split (D-024)
 f1_min_occurrences = 3
 stopwords = [
   "that", "this", "with", "from", "have", "will", "been", "were", "they", "their", "there", "which",
@@ -28,8 +28,8 @@ stopwords = [
 ]
 
 [attribution]
-t1 = 0.70                 # min best alignment score   (provisional until SPEC-014 tunes it)
-t2 = 0.10                 # min margin over second best (provisional until SPEC-014 tunes it)
+t1 = 0.60                 # fitted on the tuning split (D-019, D-024)
+t2 = 0.02                 # fitted on the tuning split (D-019, D-024)
 align_max_symbols = 1200  # cap on stream length used for alignment (keeps tracing < 1 s)
 min_align_symbols = 29    # below one full period, alignment is not attempted
 

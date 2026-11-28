@@ -20,9 +20,12 @@ A = settings().alphabet
 @pytest.fixture(params=["sqlite", "postgres"])
 def ctx(request, keys, tmp_path):
     if request.param == "sqlite":
-        return make_context(keys, f"sqlite:///{tmp_path / 'demo.db'}")
-    reg = request.getfixturevalue("pg_registry")  # skips without TEST_DATABASE_URL; tables emptied
-    return make_context(keys, str(reg.engine.url.render_as_string(hide_password=False)))
+        context = make_context(keys, f"sqlite:///{tmp_path / 'demo.db'}")
+    else:
+        reg = request.getfixturevalue("pg_registry")  # skips without TEST_DATABASE_URL; tables emptied
+        context = make_context(keys, str(reg.engine.url.render_as_string(hide_password=False)))
+    yield context
+    context.registry.engine.dispose()
 
 
 def _chipo_edit(text: str) -> str:

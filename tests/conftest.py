@@ -30,7 +30,9 @@ def key_env(keys) -> dict:
 
 @pytest.fixture
 def sqlite_registry(tmp_path):
-    return connect(f"sqlite:///{tmp_path / 'registry.db'}", create=True)
+    reg = connect(f"sqlite:///{tmp_path / 'registry.db'}", create=True)
+    yield reg
+    reg.engine.dispose()
 
 
 @pytest.fixture
@@ -46,13 +48,17 @@ def pg_registry():
         for t in DATA_TABLES:
             conn.execute(t.delete())
         install_guards(conn)
-    return reg
+    yield reg
+    reg.engine.dispose()
 
 
 @pytest.fixture(params=["sqlite", "postgres"])
 def registry(request, tmp_path):
     if request.param == "sqlite":
-        return connect(f"sqlite:///{tmp_path / 'registry.db'}", create=True)
+        reg = connect(f"sqlite:///{tmp_path / 'registry.db'}", create=True)
+        yield reg
+        reg.engine.dispose()
+        return
     if not os.environ.get("TEST_DATABASE_URL"):
         pytest.skip("TEST_DATABASE_URL not set (run: docker compose up -d db)")
-    return request.getfixturevalue("pg_registry")
+    yield request.getfixturevalue("pg_registry")

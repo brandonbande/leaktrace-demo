@@ -1,0 +1,41 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: leaktrace
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: leaktrace_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U leaktrace" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgresql+psycopg://leaktrace:ci-only-password@localhost:5432/leaktrace_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install
+        run: |
+          sudo apt-get install -y --no-install-recommends fonts-dejavu-core
+          python -m pip install --upgrade pip setuptools wheel
+          pip install -e ".[dev,eval,pdf]"
+      - name: Lint (errors only)
+        run: ruff check src app tests --select E9,F
+      - name: Tests (SQLite + Postgres; oracle needs the Innamark CLI and is skipped)
+        run: pytest -m "not oracle" -q

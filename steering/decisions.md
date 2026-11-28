@@ -24,14 +24,15 @@ Each decision records **what**, **why**, what it **costs**, and what was **rejec
 | D-012 | One frontend with role-gated screens; template admin console dropped | Accepted | 2026-11-28 |
 | D-013 | Random 16-bit recipient index per user, global | Accepted | 2026-11-28 |
 | D-014 | Web demo is a Streamlit app on Streamlit Community Cloud | Accepted | 2026-11-28 |
-| D-017 | Canonical form keeps paragraph breaks | Proposed | 2026-11-28 |
+| D-017 | Canonical form keeps paragraph breaks | Accepted | 2026-11-28 |
 | D-016 | Hosted database is Neon free-tier Postgres | Accepted | 2026-11-28 |
-| D-018 | A verified tag for an unissued copy means abstain, never fall back to alignment | Proposed | 2026-11-28 |
-| D-019 | Fit t1/t2 so the 95% upper bound of false accusations ≤ 1% on the tuning split | Proposed | 2026-11-28 |
-| D-020 | .docx text model: body paragraphs only; tabs/breaks kept; headers, footers, tables not fingerprinted | Proposed | 2026-11-28 |
-| D-021 | Each version's master is its canonical text (plus a fingerprint-free .docx when uploaded as .docx) | Proposed | 2026-11-28 |
-| D-022 | Seeding and reset write one genesis log entry describing the seed | Proposed | 2026-11-28 |
-| D-023 | A download is logged when the copy is prepared (Streamlit needs the bytes before the click) | Proposed | 2026-11-28 |
+| D-018 | A verified tag for an unissued copy means abstain, never fall back to alignment | Accepted | 2026-11-28 |
+| D-019 | Fit t1/t2 so the 95% upper bound of false accusations ≤ 1% on the tuning split | Accepted | 2026-11-28 |
+| D-020 | .docx text model: body paragraphs only; tabs/breaks kept; headers, footers, tables not fingerprinted | Accepted | 2026-11-28 |
+| D-021 | Each version's master is its canonical text (plus a fingerprint-free .docx when uploaded as .docx) | Accepted | 2026-11-28 |
+| D-022 | Seeding and reset write one genesis log entry describing the seed | Accepted | 2026-11-28 |
+| D-023 | A download is logged when the copy is prepared (Streamlit needs the bytes before the click) | Accepted | 2026-11-28 |
+| D-024 | App uses the thresholds fitted by the full evaluation | Accepted | 2026-11-28 |
 | D-015 | Base method = Innamark [5]; reference library as C0 oracle; mapping in config | Accepted | 2026-11-28 |
 
 ---
@@ -149,7 +150,7 @@ Each decision records **what**, **why**, what it **costs**, and what was **rejec
 - **Rejected:** Self-re-seeding SQLite (data lost on every restart); Supabase (pauses after inactivity); Firebase (second storage implementation, hash chain and filters harder in Firestore).
 
 ### D-017: Canonical form keeps paragraph breaks
-- **Status:** Proposed · 2026-11-28
+- **Status:** Accepted · Bee · 2026-11-28 (owner: \"choose the best approaches and implement\")
 - **Context:** The BRD says "whitespace runs collapsed" but doesn't say whether newlines collapse too. UC-08 needs paragraph counts.
 - **Decision:** Collapse horizontal whitespace to one U+0020; normalise line endings to `\n`; trim each line; reduce 3+ newlines to 2. Zero-width (Cf) characters are not whitespace.
 - **Why:** Keeps paragraph structure for the change summary while staying fingerprint-blind.
@@ -157,7 +158,7 @@ Each decision records **what**, **why**, what it **costs**, and what was **rejec
 - **Rejected:** Collapsing all whitespace including newlines (loses paragraphs).
 
 ### D-018: Abstain on a verified tag for an unissued copy
-- **Status:** Proposed · 2026-11-28
+- **Status:** Accepted · Bee · 2026-11-28 (owner: \"choose the best approaches and implement\")
 - **Context:** The quick evaluation's outsider control (Ch3 scenario 2) produced a false accusation: the copy's tag verified but named a recipient index never issued; tracing then fell back to alignment over issued recipients and named one.
 - **Decision:** If a tag verifies, it is decisive. If it names a copy that wasn't issued, return "Attributed leaker not found" (tracing) or "Copy issued to another user" (upload check). Alignment runs only when no tag verifies.
 - **Why:** Never accuse on weaker evidence than we already hold (BRD §2.2 anti-false-accusation rule).
@@ -165,33 +166,41 @@ Each decision records **what**, **why**, what it **costs**, and what was **rejec
 - **Rejected:** Treating an unissued tag as "no fingerprint".
 
 ### D-019: Threshold fitting rule
-- **Status:** Proposed · 2026-11-28
+- **Status:** Accepted · Bee · 2026-11-28 (owner: \"choose the best approaches and implement\")
 - **Decision:** On the tuning split only, choose the most accurate (t1, t2) whose false-accusation rate among alignment-decided trials has a 95% Wilson upper bound ≤ 1% (Ch3 target). If the data can't support that bound, use the strictest setting. Ownership θ1/θ2: most true positives with zero false positives on tuning (incl. unregistered documents).
 - **Why:** A plain "≤ 1% observed" overfits small tuning sets (the quick run chose t2 = 0 and then accused on the held-out split).
 - **Costs:** Lower identification on small tuning sets.
 
 ### D-020: .docx text model
-- **Status:** Proposed · 2026-11-28
+- **Status:** Accepted · Bee · 2026-11-28 (owner: \"choose the best approaches and implement\")
 - **Decision:** Text = body paragraphs joined by a blank line; inside a paragraph `w:t` text, `w:tab` → tab, `w:br`/`w:cr` → newline. Only `w:t` spaces carry fingerprint symbols. Headers, footers, footnotes, text boxes and tables are left unmarked.
 - **Why:** Keeps run formatting intact (SPEC-007 AC2) and makes the k-th space the same in file and text.
 - **Costs:** Text in tables/headers is not fingerprinted (less capacity in table-heavy documents).
 
 ### D-021: Version masters
-- **Status:** Proposed · 2026-11-28
+- **Status:** Accepted · Bee · 2026-11-28 (owner: \"choose the best approaches and implement\")
 - **Decision:** Every version stores its canonical text; .txt downloads embed into it. If the version came from a .docx, a fingerprint-free copy of that .docx (alphabet → U+0020) is kept and .docx downloads embed into it, preserving formatting.
 - **Why:** The stored master never carries anyone's mark (FR12) and F3 of any copy's canonical form equals the version's.
 - **Costs:** .txt downloads show canonical spacing (no double spaces or tabs).
 
 ### D-022: Seed and reset genesis entry
-- **Status:** Proposed · 2026-11-28
+- **Status:** Accepted · Bee · 2026-11-28 (owner: \"choose the best approaches and implement\")
 - **Decision:** Seeding (first run) and reset write one `demo_seeded` / `demo_reset` entry that records the seeded account IDs, the document, its version, doc_id16 and content hash (and who reset). The v1 ownership record links to that entry.
 - **Why:** SPEC-015 AC1 asks for exactly one log entry after a reset, while keeping the seed itself in the chain.
 
 ### D-023: When a download is logged
-- **Status:** Proposed · 2026-11-28
+- **Status:** Accepted · Bee · 2026-11-28 (owner: \"choose the best approaches and implement\")
 - **Decision:** "Prepare my copy" builds the fingerprinted file and logs the download; the browser download button then serves those bytes.
 - **Why:** Streamlit's download button needs the file before the click, and logging on every page rerun would record downloads that never happened.
 - **Costs:** A prepared copy that is never saved is still logged as issued (conservative for tracing).
+
+### D-024: App uses the fitted thresholds
+- **Status:** Accepted · Bee · 2026-11-28 (owner delegated the choice)
+- **Decision:** `config/leaktrace.toml` takes the values fitted on the tuning split of `results/eval-full-ebdf06a9465b`: t1 0.60, t2 0.02, θ1 0.60, θ2 0.05 (were provisional 0.70, 0.10, 0.90, 0.25).
+- **Why:** The live demo must behave as the reported results say; thresholds are not hand-tuned after seeing test results (Ch3 §3.4.5).
+- **Evidence:** 277 tests pass on SQLite + Postgres with the new values, incl. "no unrelated document accepted" (50×50) and all control cases.
+- **Costs / risk:** Documents sharing large boilerplate with a registered one can pass ownership (F9 in `docs/failure-modes.md`); this also happened with the provisional θ2. Recipient attribution is unaffected (needs the fingerprint).
+- **Rejected:** Keeping provisional values (untested against the corpus); hand-picking stricter values (post-hoc tuning).
 
 <!-- Template:
 ### D-xxx: Title
