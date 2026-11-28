@@ -2,10 +2,11 @@
 
 [alphabet]
 # Five-space alphabet of the base method [5] (BRD §3.1). Data symbols 0..3 carry two bits each.
-# Symbol <-> bit mapping and bit order are PROVISIONAL until checked against the Innamark reference (D-015).
-data = ["2004", "2008", "2009", "202F"]
-separator = "205F"
-bit_order = "msb_first"   # each byte -> 4 symbols, most significant bit pair first
+# Mapping, bit order and separator match Innamark's DefaultTranscoding, verified byte-for-byte against
+# its published sample samples/lorem_ipsum_watermarked.txt (D-025, tests/test_reference_sample.py).
+data = ["2008", "2009", "202F", "205F"]   # symbol values 0, 1, 2, 3
+separator = "2004"                        # three-per-em space, written before each payload copy
+bit_order = "lsb_first"   # each byte -> 4 base-4 digits, least significant digit first
 
 [capacity]
 min_spaces = 87           # 3 complete 29-symbol repetitions (NFR3)

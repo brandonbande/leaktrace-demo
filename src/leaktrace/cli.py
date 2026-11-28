@@ -194,6 +194,7 @@ def survival_auto(out: Path = typer.Option(Path("results/survival")),
         survival.append(row, csv_path)
         lost = {k: v for k, v in row.survival.items() if v < 1}
         typer.echo(f"{row.channel}: SER={row.ser:.4f} " + (f"LOST {lost}" if lost else "all five spaces kept"))
+    survival.list_all(csv_path)
 
 
 @survival_app.command("status")
@@ -201,6 +202,7 @@ def survival_status(csv_path: Path = typer.Option(Path("results/survival.csv"), 
     """Show which BRD channels are measured."""
     from . import survival
 
+    survival.list_all(csv_path)
     for ch, st in survival.status(csv_path).items():
         typer.echo(f"{st:12}  {ch}")
 

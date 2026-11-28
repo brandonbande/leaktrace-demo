@@ -109,6 +109,8 @@ def channel_profiles(survival_csv: Path | None) -> dict[str, dict[str, bool]]:
     if survival_csv and survival_csv.exists():
         with survival_csv.open(encoding="utf-8") as f:
             for row in csv.DictReader(f):
+                if row.get("status") != "measured":  # "not yet run" placeholders carry no data
+                    continue
                 prof = {k.split("U+")[1]: float(v) >= 0.99 for k, v in row.items()
                         if k.startswith("survival_U+") and v not in ("", None)}
                 profiles[f"channel:{row['channel']}"] = prof

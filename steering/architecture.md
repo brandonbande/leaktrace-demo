@@ -46,7 +46,7 @@ Domain modules import no web or DB framework. Keys come in as arguments, never f
 ## 3. Algorithm parameters (one config file: `config/leaktrace.toml`)
 | Parameter | Value | Source |
 |---|---|---|
-| Alphabet profile | data: U+2004, U+2008, U+2009, U+202F; separator: U+205F; fallback from the 17 candidates in [5] | BRD §3.1, Ch3 A1/A4 |
+| Alphabet profile | Innamark DefaultTranscoding (D-025): data U+2008, U+2009, U+202F, U+205F = 0–3, LSB-first; separator U+2004 before each copy; fallback from the 17 candidates in [5] | BRD §3.1, Ch3 A1/A4 |
 | Symbol ↔ 2-bit mapping, bit order | **from base paper [5]**; reproduced in C0 against the reference oracle | Ch3 A2 |
 | Payload | version(1) ‖ docID16(2) ‖ recipientIndex(2) ‖ tag(2); tag = HMAC-SHA256(Kf, version‖docID‖index)[0:2] | BRD §2.2, Ch3 |
 | Block | 28 data symbols + 1 separator = 29; cyclic over every U+0020 | Ch3 Alg 3.2 |

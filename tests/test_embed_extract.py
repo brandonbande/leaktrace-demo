@@ -101,7 +101,7 @@ def test_alphabet_profile_comes_from_config(tmp_path):  # AC10
 
     cfg_text = open(load_settings.__globals__["DEFAULT_CONFIG"], encoding="utf-8").read()
     alt = tmp_path / "alt.toml"
-    alt.write_text(cfg_text.replace('data = ["2004", "2008", "2009", "202F"]', 'data = ["2005", "2006", "2007", "200A"]'))
+    alt.write_text(cfg_text.replace('data = ["2008", "2009", "202F", "205F"]', 'data = ["2005", "2006", "2007", "200A"]'))
     cfg = load_settings(alt)
     marked = embed(make_text(150), b"ABCDEFG", cfg.alphabet, cfg.min_spaces)
     assert " " in marked or " " in marked

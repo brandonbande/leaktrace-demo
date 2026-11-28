@@ -25,6 +25,7 @@ CHANNELS = [
     "plain-text editor", "VS Code", "Microsoft Word", "LibreOffice Writer", "PDF viewer 1", "PDF viewer 2",
     "e-mail client 1", "e-mail client 2", "Microsoft Teams", "WhatsApp Web", "Google Docs",
     "auto: python-docx resave", "auto: LibreOffice docx resave", "auto: LibreOffice docx->pdf",
+    "auto: PyMuPDF pdf->text (PyMuPDF)", "auto: PyMuPDF pdf->text (pdftotext)", "auto: LibreOffice docx->pdf (pdftotext)",
 ]
 FIELDS = ["channel", "file", "at", "symbols_expected", "symbol_error_rate", *[f"survival_U+{c}" for c in
           ("2004", "2008", "2009", "202F", "205F")], "replacements", "status"]
@@ -99,22 +100,45 @@ def check(received_text: str, manifest: dict, channel: str, file: str) -> Surviv
     return SurvivalRow(channel, file, len(expected), ser, survival, dict(replaced))
 
 
-def append(row: SurvivalRow, csv_path: Path) -> None:
+def _rows(csv_path: Path) -> list[dict]:
+    if not csv_path.exists():
+        return []
+    with csv_path.open(encoding="utf-8") as f:
+        return list(csv.DictReader(f))
+
+
+def _write(rows: list[dict], csv_path: Path) -> None:
     csv_path.parent.mkdir(parents=True, exist_ok=True)
-    new = not csv_path.exists()
-    with csv_path.open("a", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=FIELDS)
-        if new:
-            w.writeheader()
-        w.writerow(row.csv())
+    with csv_path.open("w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=FIELDS, restval="")
+        w.writeheader()
+        w.writerows(rows)
+
+
+def append(row: SurvivalRow, csv_path: Path) -> None:
+    """Add a measured row; a 'not yet run' placeholder for the same channel is dropped."""
+    rows = [r for r in _rows(csv_path) if not (r["channel"] == row.channel and r["status"] != "measured")]
+    _write([*rows, row.csv()], csv_path)
+
+
+def list_all(csv_path: Path) -> None:
+    """SPEC-002 AC4: every channel appears in the CSV, as measured or 'not yet run'."""
+    rows = _rows(csv_path)
+    seen = {r["channel"] for r in rows}
+    _write([*rows, *({"channel": c, "status": "not yet run"} for c in CHANNELS if c not in seen)], csv_path)
 
 
 def status(csv_path: Path) -> dict[str, str]:
-    done = set()
-    if csv_path.exists():
-        with csv_path.open(encoding="utf-8") as f:
-            done = {r["channel"] for r in csv.DictReader(f)}
+    done = {r["channel"] for r in _rows(csv_path) if r["status"] == "measured"}
     return {c: ("measured" if c in done else "not yet run") for c in CHANNELS}
+
+
+def _pdftotext(path: Path) -> str | None:
+    tool = shutil.which("pdftotext")
+    if not tool:
+        return None
+    out = subprocess.run([tool, "-enc", "UTF-8", str(path), "-"], check=True, capture_output=True, timeout=60)
+    return out.stdout.decode("utf-8")
 
 
 def _soffice() -> str | None:
@@ -146,4 +170,13 @@ def automated(out_dir: Path, manifest: dict) -> list[SurvivalRow]:
                     print(f"{channel}: could not read output ({e})")
                     continue
                 rows.append(check(text, manifest, channel, str(kept)))
+                if target == "pdf" and (alt := _pdftotext(kept)) is not None:
+                    rows.append(check(alt, manifest, f"{channel} (pdftotext)", str(kept)))
+    own_pdf = manifest["files"].get("pdf")
+    if own_pdf:
+        pdf = Path(own_pdf)
+        rows.append(check(read_text(pdf.read_bytes(), pdf.name, allow_pdf=True).text, manifest,
+                          "auto: PyMuPDF pdf->text (PyMuPDF)", str(pdf)))
+        if (alt := _pdftotext(pdf)) is not None:
+            rows.append(check(alt, manifest, "auto: PyMuPDF pdf->text (pdftotext)", str(pdf)))
     return rows

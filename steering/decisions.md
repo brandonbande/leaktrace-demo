@@ -34,6 +34,7 @@ Each decision records **what**, **why**, what it **costs**, and what was **rejec
 | D-023 | A download is logged when the copy is prepared (Streamlit needs the bytes before the click) | Accepted | 2026-11-28 |
 | D-024 | App uses the thresholds fitted by the full evaluation | Accepted | 2026-11-28 |
 | D-015 | Base method = Innamark [5]; reference library as C0 oracle; mapping in config | Accepted | 2026-11-28 |
+| D-025 | Alphabet mapping and stream order follow Innamark; parity shown on its published sample, not by running its CLI | Accepted | 2026-11-28 |
 
 ---
 
@@ -201,6 +202,16 @@ Each decision records **what**, **why**, what it **costs**, and what was **rejec
 - **Evidence:** 277 tests pass on SQLite + Postgres with the new values, incl. "no unrelated document accepted" (50×50) and all control cases.
 - **Costs / risk:** Documents sharing large boilerplate with a registered one can pass ownership (F9 in `docs/failure-modes.md`); this also happened with the provisional θ2. Recipient attribution is unaffected (needs the fingerprint).
 - **Rejected:** Keeping provisional values (untested against the corpus); hand-picking stricter values (post-hoc tuning).
+
+### D-025: Innamark mapping and known-answer parity
+- **Status:** Accepted · Bee · 2026-11-28 (owner: "align with the missing components")
+- **Context:** D-015 left the symbol mapping provisional until an oracle check. No JVM is installed, and Innamark's LICENSE says a separate Fraunhofer patent licence is needed to *use* the software (pending DE 10 2023 125 012.4 / WO2025056772A1); the MIT grant covers code only. Innamark publishes `samples/lorem_ipsum.txt` and the same text watermarked with the raw bytes `Hello World!`.
+- **Decision:** (1) Adopt Innamark's `DefaultTranscoding`: data U+2008, U+2009, U+202F, U+205F = digits 0–3; separator U+2004; each byte → four base-4 digits, least significant first; stream = separator ‖ payload, cycled over every U+0020 (`PlainTextWatermarker.getSeparatedWatermark`). (2) Show parity with a known-answer test on the published sample (`tests/test_reference_sample.py`): our `embed` reproduces the reference file byte for byte, and our extractor reads `Hello World!` back. The two sample files are vendored as test data with a NOTICE; no Innamark code is copied or run. `test_oracle.py` (live CLI) stays as an optional extra check.
+- **Why:** Ch3 A2 requires the same input to give the same output as the reference; a published input/output pair from the authors is that evidence, and it avoids running software whose use needs a patent licence.
+- **Differences from Ch3 text:** Alg 3.2 line 5 writes `symbols ‖ SEPARATOR`; the reference puts the separator first. Same cycle shifted by one position; capacity (29 spaces per copy) and tracing are unchanged. Chapter 3/4 should state the reference order.
+- **Costs:** Mapping change invalidates earlier fingerprinted copies: any registry built before this commit (local `registry.db`, a hosted demo DB) must be reset. Evaluation and survival results were re-run.
+- **Risk (owner):** The patent notice may also bear on re-implementing the method, not only on running Innamark. For a non-commercial dissertation this is usually covered by research-use exemptions, but Sarah should confirm with the supervisor or email innamark@isst.fraunhofer.de, and the dissertation should cite the patent application.
+- **Rejected:** Downloading a JDK and running the Innamark CLI (patent-licence condition; heavy toolchain); keeping the provisional mapping (fails A2).
 
 <!-- Template:
 ### D-xxx: Title

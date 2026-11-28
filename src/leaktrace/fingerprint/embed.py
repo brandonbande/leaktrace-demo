@@ -1,7 +1,7 @@
 """M4 embedder: the base five-space method [5] (Ch3 Alg 3.2, lines 4–7).
 
 Every ordinary space (U+0020) is replaced, in order, by the next symbol of the cyclic stream
-payload-symbols ‖ separator. Nothing else changes, so the character count is identical (NFR1).
+separator ‖ payload-symbols, as in the Innamark reference (D-025). Nothing else changes, so the character count is identical (NFR1).
 """
 
 from __future__ import annotations
@@ -17,7 +17,7 @@ def payload_symbols(payload: bytes, alphabet: Alphabet) -> list[str]:
 
 
 def payload_stream(payload: bytes, alphabet: Alphabet) -> list[str]:
-    return [*payload_symbols(payload, alphabet), alphabet.separator]
+    return [alphabet.separator, *payload_symbols(payload, alphabet)]
 
 
 def embed(text: str, payload: bytes, alphabet: Alphabet | None = None, min_spaces: int | None = None) -> str:
