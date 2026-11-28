@@ -13,6 +13,15 @@ Format:
 
 ---
 
+## 2026-11-28: Fitted thresholds adopted; CI; evaluation reproduced at a commit
+- **What:** D-017…D-024 accepted; config now uses the fitted thresholds (t1 0.60, t2 0.02, θ1 0.60, θ2 0.05); GitHub Actions runs ruff (errors) + pytest on SQLite and Postgres; test fixtures dispose connection pools; failure mode F9 (shared boilerplate passes ownership) recorded.
+- **Why:** Owner: "choose the best approaches and implement".
+- **Evidence:**
+  - Local: 277 passed (SQLite + Postgres 16) with the new thresholds. CI run 46156455668 on GitHub: lint clean, 277 passed.
+  - Full evaluation re-run at commit f620bea → `results/eval-full-ebc941e575b0/`: trials, summary, stats, imperceptibility, capacity, negatives and scenarios are row-for-row identical to the earlier run (reproducibility, NFR5). Efficiency without tracemalloc: embed 3–24 ms, trace 25–281 ms (200–5,000 words, 50 recipients).
+  - Manual check: a second memo on the same template matched the seed memo's ownership (F2 0.47, F1 0.86) → F9.
+- **Refs:** D-017…D-024, SPEC-014, commit f620bea, tag c4
+
 ## 2026-11-28: C0–C4 built — library, CLI, Streamlit demo, evaluation harness
 - **What:** Built SPEC-001…016: M1 canonicaliser, M2 F1/F2/F3 + ownership cascade, M3 SQLAlchemy registry with one signed hash chain and append-only triggers (SQLite + Postgres), M4 embed + keyed 7-byte payload, M5 .txt/.docx/.pdf packager, M6 extractor, M7 decode/align/diff, service layer with one permission table and DB rate limits, Typer CLI, survival matrix tooling, Streamlit app (user/admin/auditor pages), Alembic migration, M8 harness (corpus, 4 attacks, tuning, B1/B2, bootstrap CI, Wilcoxon, 2 scenarios), deploy/demo/failure-mode docs.
 - **Why:** Owner: "build the entire app".
