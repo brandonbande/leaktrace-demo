@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./steering/holdout/**)",
+      "Edit(./steering/holdout/**)",
+      "Write(./steering/holdout/**)",
+      "Bash(*holdout*)",
+      "Read(./.env)",
+      "Read(./.env.*)"
+    ]
+  }
+}

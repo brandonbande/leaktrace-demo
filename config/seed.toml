@@ -1,0 +1,15 @@
+# Demo seed (UC-13). Fictional people only. Emails and passwords come from secrets:
+# SEED_ADMIN_EMAIL / SEED_ADMIN_PASSWORD, SEED_AUDITOR_EMAIL / SEED_AUDITOR_PASSWORD.
+
+[[accounts]]
+role = "admin"
+name = "Demo Administrator"
+
+[[accounts]]
+role = "auditor"
+name = "Demo Auditor"
+
+[document]
+title = "Council Budget Memo"
+file = "seed/council_budget_memo.txt"
+published = true

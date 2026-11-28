@@ -1,0 +1,50 @@
+# All algorithm parameters live here (NFR5). Change values, not code.
+
+[alphabet]
+# Five-space alphabet of the base method [5] (BRD §3.1). Data symbols 0..3 carry two bits each.
+# Symbol <-> bit mapping and bit order are PROVISIONAL until checked against the Innamark reference (D-015).
+data = ["2004", "2008", "2009", "202F"]
+separator = "205F"
+bit_order = "msb_first"   # each byte -> 4 symbols, most significant bit pair first
+
+[capacity]
+min_spaces = 87           # 3 complete 29-symbol repetitions (NFR3)
+
+[payload]
+version = 1               # payload format version byte
+
+[zerowm]
+keyword_min_len = 4
+shingle_size = 5
+winnow_window = 4
+f1_threshold = 0.90       # provisional until SPEC-014 tunes it
+f2_threshold = 0.25       # provisional (measured: own >= 0.33 at 20% edits, unrelated 0.00); SPEC-014 tunes it
+f1_min_occurrences = 3
+stopwords = [
+  "that", "this", "with", "from", "have", "will", "been", "were", "they", "their", "there", "which",
+  "would", "should", "could", "about", "into", "than", "then", "them", "these", "those", "also",
+  "shall", "must", "such", "each", "other", "more", "most", "some", "only", "over", "under", "upon",
+  "what", "when", "where", "while", "your", "ours", "being", "after", "before", "within", "without",
+]
+
+[attribution]
+t1 = 0.70                 # min best alignment score   (provisional until SPEC-014 tunes it)
+t2 = 0.10                 # min margin over second best (provisional until SPEC-014 tunes it)
+align_max_symbols = 1200  # cap on stream length used for alignment (keeps tracing < 1 s)
+min_align_symbols = 29    # below one full period, alignment is not attempted
+
+[limits]
+max_upload_mb = 2
+max_words = 50000
+pending_upload_minutes = 15
+page_size = 50
+
+[rate_limits]                # (count, window minutes)
+signup = [5, 60]
+login_failures = [10, 15]
+upload = [20, 60]
+trace = [30, 60]
+export = [10, 60]
+
+[seeds]
+master = 20261128

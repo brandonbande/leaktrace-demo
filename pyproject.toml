@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "leaktrace"
+version = "0.1.0"
+description = "Integrated zero-watermark and whitespace-fingerprint document leak tracing (research prototype + Streamlit demo)"
+requires-python = ">=3.11"
+dependencies = [
+  "sqlalchemy>=2.0,<2.1",
+  "alembic>=1.13",
+  "argon2-cffi>=23.1",
+  "python-docx>=1.1",
+  "rapidfuzz>=3.6",
+  "typer>=0.12",
+  "streamlit>=1.38",
+  "psycopg[binary]>=3.2",
+]
+
+[project.optional-dependencies]
+pdf = ["pymupdf>=1.24"]
+eval = ["numpy>=1.26", "pandas>=2.2", "scipy>=1.13", "faker>=25", "jinja2>=3.1", "pillow>=10"]
+dev = ["pytest>=8", "hypothesis>=6.100", "ruff>=0.5"]
+
+[project.scripts]
+leaktrace = "leaktrace.cli:app"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "tests"]
+markers = [
+  "postgres: needs the compose Postgres (TEST_DATABASE_URL)",
+  "oracle: needs the Innamark reference CLI (INNAMARK_CLI) and a JVM",
+  "slow: long-running",
+]
+addopts = "-m 'not postgres and not oracle and not slow'"
+
+[tool.ruff]
+line-length = 110
+src = ["src", "tests", "app"]
